@@ -1,0 +1,312 @@
+Microsoft Windows [Version 10.0.26100.4652]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Program Files\MySQL\MySQL Server 9.3\bin>mysql -h localhost -u root -p
+Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 12
+Server version: 9.3.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> create database
+    -> create database;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'create database' at line 2
+mysql> create database e_commerce;
+Query OK, 1 row affected (0.158 sec)
+
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| e_commerce         |
+| information_schema |
+| inventory          |
+| mysql              |
+| performance_schema |
+| sakila             |
+| sys                |
+| world              |
++--------------------+
+8 rows in set (0.025 sec)
+
+mysql> select e_commerece;
+ERROR 1054 (42S22): Unknown column 'e_commerece' in 'field list'
+mysql> use e_commerece;
+ERROR 1049 (42000): Unknown database 'e_commerece'
+mysql> select e_commerce;
+ERROR 1054 (42S22): Unknown column 'e_commerce' in 'field list'
+mysql> use e_commerce;
+Database changed
+mysql> create table users_table;
+ERROR 4028 (HY000): A table must have at least one visible column.
+mysql> create table users_table values(user_id int(10),name varchar(20),email varchar(50),phone int(10),address text);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '(user_id int(10),name varchar(20),email varchar(50),phone int(10),address text)' at line 1
+mysql> create table users_table (user_id int(10),name varchar(20),email varchar(50),phone int(10),address text);
+Query OK, 0 rows affected, 2 warnings (0.648 sec)
+
+mysql> desc tables;
+ERROR 1146 (42S02): Table 'e_commerce.tables' doesn't exist
+mysql> desc users_table;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| user_id | int         | YES  |     | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| email   | varchar(50) | YES  |     | NULL    |       |
+| phone   | int         | YES  |     | NULL    |       |
+| address | text        | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+5 rows in set (0.144 sec)
+
+mysql> alter modify user_id PRIMARY key;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'modify user_id PRIMARY key' at line 1
+mysql> alter table uses_table modify user_id PRIMARY key;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'PRIMARY key' at line 1
+mysql> alter users_table add primary key (user_id);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'users_table add primary key (user_id)' at line 1
+mysql> alter users_table add PRIMARY key (user_id);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'users_table add PRIMARY key (user_id)' at line 1
+mysql> alter table users_table add PRIMARY key (user_id);
+Query OK, 0 rows affected (0.849 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> desc users_table
+    -> desc users_table;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'desc users_table' at line 2
+mysql> desc users_table;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| user_id | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| email   | varchar(50) | YES  |     | NULL    |       |
+| phone   | int         | YES  |     | NULL    |       |
+| address | text        | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+5 rows in set (0.027 sec)
+
+mysql> create table products_table(product_id int(10),name varchar(20),price float,category varchar(20);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1
+mysql> create table products_table(product_id int(10),name varchar(20),price float,category varchar(20));
+Query OK, 0 rows affected, 1 warning (0.315 sec)
+
+mysql> desc products_table
+    -> desc products_table;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'desc products_table' at line 2
+mysql> desc products_table;
++------------+-------------+------+-----+---------+-------+
+| Field      | Type        | Null | Key | Default | Extra |
++------------+-------------+------+-----+---------+-------+
+| product_id | int         | YES  |     | NULL    |       |
+| name       | varchar(20) | YES  |     | NULL    |       |
+| price      | float       | YES  |     | NULL    |       |
+| category   | varchar(20) | YES  |     | NULL    |       |
++------------+-------------+------+-----+---------+-------+
+4 rows in set (0.038 sec)
+
+mysql> alter table products_table add PRIMARY key(oroduct_id);
+ERROR 1072 (42000): Key column 'oroduct_id' doesn't exist in table
+mysql> alter table products_table add PRIMARY key(poroduct_id);
+ERROR 1072 (42000): Key column 'poroduct_id' doesn't exist in table
+mysql> alter table products_table add PRIMARY key(product_id);
+Query OK, 0 rows affected (0.509 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> desc products_table;
++------------+-------------+------+-----+---------+-------+
+| Field      | Type        | Null | Key | Default | Extra |
++------------+-------------+------+-----+---------+-------+
+| product_id | int         | NO   | PRI | NULL    |       |
+| name       | varchar(20) | YES  |     | NULL    |       |
+| price      | float       | YES  |     | NULL    |       |
+| category   | varchar(20) | YES  |     | NULL    |       |
++------------+-------------+------+-----+---------+-------+
+4 rows in set (0.029 sec)
+
+mysql> create table categories_table(name varchar(20));
+Query OK, 0 rows affected (0.261 sec)
+
+mysql> desc categories_table;
++-------+-------------+------+-----+---------+-------+
+| Field | Type        | Null | Key | Default | Extra |
++-------+-------------+------+-----+---------+-------+
+| name  | varchar(20) | YES  |     | NULL    |       |
++-------+-------------+------+-----+---------+-------+
+1 row in set (0.029 sec)
+
+mysql> create user 'harsh@localhost' by 'harsh17';
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'by 'prn20'' at line 1
+mysql> create user 'harsh@localhost' identified by 'harsh17';
+Query OK, 0 rows affected (0.460 sec)
+
+mysql> grant insert,update on e_commerce.users_table to 'harsh@localhost';
+Query OK, 0 rows affected (0.086 sec)
+
+mysql> create user 'admin@localhost' identified by 'admin17';
+Query OK, 0 rows affected (0.117 sec)
+
+mysql> grant all privileges on e_commerce to 'harsh';
+ERROR 1410 (42000): You are not allowed to create a user with GRANT
+mysql> grant all privileges on e_commerce.* to 'admin@localhost';
+Query OK, 0 rows affected (0.313 sec)
+
+mysql> insert users_table values(101,Sam,Sam@gmail.com,8669341360,Pune);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '@gmail.com,8669341360,Pune)' at line 1
+mysql> insert into users_table values (101,Sam,Sam@gmail.com,8669341360,Pune);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '@gmail.com,8669341360,Pune)' at line 1
+mysql> insert into users_table (user_id,name,email,phone,address) values(101,Sam,sam@gmail.com,8669341360,Pune);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '@gmail.com,8669341360,Pune)' at line 1
+mysql> insert into users_table (user_id,name,email,phone,address) values(101,Sam,Sam@gmail.com,8669341360,Pune);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '@gmail.com,8669341360,Pune)' at line 1
+mysql> use users_table;
+ERROR 1049 (42000): Unknown database 'users_table'
+mysql> insert into users_table (user_id,name,email,phone,address) values(101,Sam,sam@gmail.com,8669341360,Pune);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '@gmail.com,8669341360,Pune)' at line 1
+mysql> desc users_tables;
+ERROR 1146 (42S02): Table 'e_commerce.users_tables' doesn't exist
+mysql> desc users_table;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| user_id | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| email   | varchar(50) | YES  |     | NULL    |       |
+| phone   | int         | YES  |     | NULL    |       |
+| address | text        | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+5 rows in set (0.032 sec)
+
+mysql> insert into users_table (user_id,name,email,phone,address) values(101,'Sam','Sam@gmail.com',8669341360,'Pune');
+ERROR 1264 (22003): Out of range value for column 'phone' at row 1
+mysql> alter users_table modify phone bigint;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'users_table modify phone bigint' at line 1
+mysql> alter users_table MODIFY phone bigint;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'users_table MODIFY phone bigint' at line 1
+mysql> alter table users_table MODIFY phone bigint;
+Query OK, 0 rows affected (0.702 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> insert into users_table (user_id,name,email,phone,address) values(101,'Sam','Sam@gmail.com',8669341360,'Pune');
+Query OK, 1 row affected (0.113 sec)
+
+mysql> desc users_table;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| user_id | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| email   | varchar(50) | YES  |     | NULL    |       |
+| phone   | bigint      | YES  |     | NULL    |       |
+| address | text        | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+5 rows in set (0.030 sec)
+
+mysql> select * from users_table;
++---------+------+---------------+------------+---------+
+| user_id | name | email         | phone      | address |
++---------+------+---------------+------------+---------+
+|     101 | Sam  | Sam@gmail.com | 8669341360 | Pune    |
++---------+------+---------------+------------+---------+
+1 row in set (0.039 sec)
+
+mysql> insert into users_table (user_id,name,email,phone,address) values(102,'Nitin','nitin@gmail.com',8767443434,'Nashik');
+Query OK, 1 row affected (0.073 sec)
+mysql> insert into users_table (user_id,name,email,phone,address) values(102,'Kunal','kunal134@gmail.com',7829490378,'Talegaon');
+Query OK, 1 row affected (0.073 sec)
+
+mysql> select * from users_table;
++---------+-------+-----------------+------------+---------+
+| user_id | name  | email           | phone      | address |
++---------+-------+-----------------+------------+---------+
+|     101 | Sam   | Sam@gmail.com   | 8669341360 | Pune    |
+|     102 | Nitin | nitin@gmail.com | 8767443434 | Nashik  |
++---------+-------+-----------------+------------+---------+
+2 rows in set (0.010 sec)
+
+mysql> alter table users_table add gender varchar(10);
+Query OK, 0 rows affected (0.227 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> desc users_table;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| user_id | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| email   | varchar(50) | YES  |     | NULL    |       |
+| phone   | bigint      | YES  |     | NULL    |       |
+| address | text        | YES  |     | NULL    |       |
+| gender  | varchar(10) | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+6 rows in set (0.027 sec)
+
+mysql> alter table users_table change gender dob date(yyyy-mm-dd);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '(yyyy-mm-dd)' at line 1
+mysql> alter table users_table change gender dob date;
+Query OK, 2 rows affected (0.652 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+mysql> desc users_table;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| user_id | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| email   | varchar(50) | YES  |     | NULL    |       |
+| phone   | bigint      | YES  |     | NULL    |       |
+| address | text        | YES  |     | NULL    |       |
+| dob     | date        | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+6 rows in set (0.027 sec)
+
+mysql> alter table users_table drop dob;
+Query OK, 0 rows affected (0.201 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> desc users_table;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| user_id | int         | NO   | PRI | NULL    |       |
+| name    | varchar(20) | YES  |     | NULL    |       |
+| email   | varchar(50) | YES  |     | NULL    |       |
+| phone   | bigint      | YES  |     | NULL    |       |
+| address | text        | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+5 rows in set (0.024 sec)
+
+mysql> select * from users_table;
++---------+-------+-------------------+------------+----------+
+| user_id | name  | email             | phone      | address  |
++---------+-------+-------------------+------------+----------+
+|     101 | Sam   | sam@gmail.com     | 8669341360 | Pune     |
+|     102 | Nitin | nitin@gmail.com   | 8767443434 | Nashik   |
+|     103 | Kunal | kunal34@gmail.com | 7829490378 | Talegaon |
++---------+-------+-------------------+------------+----------+
+3 rows in set (0.012 sec)
+
+mysql> create table orders_table(order_id int(10) primary key,user_id int,oder_date date,total_amount float,payment_method varchar(20),FOREIGN key (user_id) REFERENCES users_table(user_id));
+Query OK, 0 rows affected, 1 warning (0.375 sec)
+
+mysql> desc orders_table;
++----------------+-------------+------+-----+---------+-------+
+| Field          | Type        | Null | Key | Default | Extra |
++----------------+-------------+------+-----+---------+-------+
+| order_id       | int         | NO   | PRI | NULL    |       |
+| user_id        | int         | YES  | MUL | NULL    |       |
+| oder_date      | date        | YES  |     | NULL    |       |
+| total_amount   | float       | YES  |     | NULL    |       |
+| payment_method | varchar(20) | YES  |     | NULL    |       |
++----------------+-------------+------+-----+---------+-------+
+5 rows in set (0.035 sec)
+
+mysql> alter table users_table modify user_id int AUTO_INCREMENT;
+ERROR 1833 (HY000): Cannot change column 'user_id': used in a foreign key constraint 'orders_table_ibfk_1' of table 'e_commerce.orders_table'
+mysql>

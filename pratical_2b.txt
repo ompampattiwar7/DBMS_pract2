@@ -1,0 +1,493 @@
+Microsoft Windows [Version 10.0.26100.2454]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Program Files\MySQL\MySQL Server 8.0>mysql -h localhost -u root -p
+'mysql' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\Program Files\MySQL\MySQL Server 8.0>"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h localhost -u root -p
+Enter password: **********
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 16
+Server version: 8.0.43 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| e_commerece        |
+| employee           |
+| information_schema |
+| mydb1              |
+| mysql              |
+| performance_schema |
+| products           |
+| sys                |
++--------------------+
+8 rows in set (0.00 sec)
+
+
+mysql> CREATE TABLE product (
+    ->     pid INT,
+    ->     pname VARCHAR(100),
+    ->     price DECIMAL(10,2)
+    -> );
+ERROR 1046 (3D000): No database selected
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| e_commerece        |
+| employee           |
+| information_schema |
+| mydb1              |
+| mysql              |
+| performance_schema |
+| products           |
+| sys                |
++--------------------+
+8 rows in set (0.00 sec)
+
+mysql> USE employee;
+Database changed
+mysql>
+mysql> CREATE TABLE product (
+    ->     pid INT,
+    ->     pname VARCHAR(100),
+    ->     price DECIMAL(10,2)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+
+mysql> ALTER TABLE product ADD discount FLOAT;
+Query OK, 0 rows affected (0.12 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE product ADD mf VARCHAR(20);
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> DROP TABLE product;
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> CREATE TABLE product (
+    ->     pid INT PRIMARY KEY,
+    ->     pname VARCHAR(20),
+    ->     price FLOAT,
+    ->     discount FLOAT,
+    ->     mf VARCHAR(20)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> desc product;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| pid      | int         | NO   | PRI | NULL    |       |
+| pname    | varchar(20) | YES  |     | NULL    |       |
+| price    | float       | YES  |     | NULL    |       |
+| discount | float       | YES  |     | NULL    |       |
+| mf       | varchar(20) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+5 rows in set (0.01 sec)
+
+
+mysql> CREATE TABLE customer (
+    ->     poid INT PRIMARY KEY,
+    ->     cid INT,
+    ->     pid INT,
+    ->     qty INT,
+    ->     pdate DATE,
+    ->     FOREIGN KEY (pid) REFERENCES product(pid),
+    ->     FOREIGN KEY (cid) REFERENCES customer(poid)
+    -> );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> alter table customer add primary key(cid);
+ERROR 1068 (42000): Multiple primary key defined
+mysql> ALTER TABLE customer ADD UNIQUE (cid);
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE customer DROP PRIMARY KEY;
+ERROR 1553 (HY000): Cannot drop index 'PRIMARY': needed in a foreign key constraint
+mysql> SELECT TABLE_NAME, COLUMN_NAME, CONSTRAINT_NAME, REFERENCED_TABLE_NAME
+    -> FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+    -> WHERE REFERENCED_TABLE_NAME = 'customer';
++------------+-------------+-----------------+-----------------------+
+| TABLE_NAME | COLUMN_NAME | CONSTRAINT_NAME | REFERENCED_TABLE_NAME |
++------------+-------------+-----------------+-----------------------+
+| customer   | cid         | customer_ibfk_2 | customer              |
++------------+-------------+-----------------+-----------------------+
+1 row in set (0.02 sec)
+
+
+mysql> SELECT CONSTRAINT_NAME
+    -> FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+    -> WHERE TABLE_NAME = 'customer' AND TABLE_SCHEMA = 'your_database_name';
+Empty set (0.00 sec)
+
+
+
+mysql> use employee;
+Database changed
+mysql> SELECT CONSTRAINT_NAME
+    -> FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+    -> WHERE TABLE_NAME = 'customer'
+    ->   AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+    ->   AND TABLE_SCHEMA = 'your_database_name';
+Empty set (0.00 sec)
+
+mysql> SELECT CONSTRAINT_NAME
+    -> FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+    -> WHERE TABLE_NAME = 'customer'
+    ->   AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+    ->   AND TABLE_SCHEMA = 'employee';
++-----------------+
+| CONSTRAINT_NAME |
++-----------------+
+| customer_ibfk_1 |
+| customer_ibfk_2 |
++-----------------+
+2 rows in set (0.00 sec)
+
+mysql> ALTER TABLE customer DROP FOREIGN KEY customer_ibfk_2;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ^C
+mysql> ALTER TABLE customer DROP PRIMARY KEY;
+Query OK, 0 rows affected (0.09 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> SELECT cid, COUNT(*)
+    -> FROM customer
+    -> GROUP BY cid
+    -> HAVING COUNT(*) > 1;
+Empty set (0.01 sec)
+
+mysql> ALTER TABLE customer ADD PRIMARY KEY (cid);
+Query OK, 0 rows affected (0.07 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE customer
+    -> ADD CONSTRAINT fk_customer_self
+    -> FOREIGN KEY (cid) REFERENCES customer(cid);
+Query OK, 0 rows affected (0.09 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> create table purchase(poid int primary key,cid int,pid int,qty int, pdate date,FOREIGN key(cid) REFERENCES customer (cid));
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> create view v1 as select pid,pname,price from product;
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> insert into v1 value(101,'pen',100);
+Query OK, 1 row affected (0.01 sec)
+
+mysql> select * from v1;
++-----+-------+-------+
+| pid | pname | price |
++-----+-------+-------+
+| 101 | pen   |   100 |
++-----+-------+-------+
+1 row in set (0.00 sec)
+
+mysql> select * from product;
++-----+-------+-------+----------+------+
+| pid | pname | price | discount | mf   |
++-----+-------+-------+----------+------+
+| 101 | pen   |   100 |     NULL | NULL |
++-----+-------+-------+----------+------+
+1 row in set (0.00 sec)
+
+mysql> update product set discount=20;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from product;
++-----+-------+-------+----------+------+
+| pid | pname | price | discount | mf   |
++-----+-------+-------+----------+------+
+| 101 | pen   |   100 |       20 | NULL |
++-----+-------+-------+----------+------+
+1 row in set (0.00 sec)
+
+
+mysql> UPDATE v1 SET price = 200;
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from v1;
++-----+-------+-------+
+| pid | pname | price |
++-----+-------+-------+
+| 101 | pen   |   200 |
++-----+-------+-------+
+1 row in set (0.00 sec)
+
+mysql> desc customer;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   |     | NULL    |       |
+| cid   | int  | NO   | PRI | NULL    |       |
+| pid   | int  | YES  | MUL | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+
+mysql> DESCRIBE customer;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   |     | NULL    |       |
+| cid   | int  | NO   | PRI | NULL    |       |
+| pid   | int  | YES  | MUL | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+
+
+mysql> DESCRIBE customer;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   |     | NULL    |       |
+| cid   | int  | NO   | PRI | NULL    |       |
+| pid   | int  | YES  | MUL | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> SHOW TABLES;
++--------------------+
+| Tables_in_employee |
++--------------------+
+| customer           |
+| emp                |
+| product            |
+| purchase           |
+| users_table        |
+| v1                 |
++--------------------+
+6 rows in set (0.00 sec)
+
+
+mysql> SHOW TABLES;
++--------------------+
+| Tables_in_employee |
++--------------------+
+| customer           |
+| emp                |
+| product            |
+| purchase           |
+| users_table        |
+| v1                 |
++--------------------+
+6 rows in set (0.00 sec)
+
+mysql> DESCRIBE customer;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   |     | NULL    |       |
+| cid   | int  | NO   | PRI | NULL    |       |
+| pid   | int  | YES  | MUL | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT DATABASE();
++------------+
+| DATABASE() |
++------------+
+| employee   |
++------------+
+1 row in set (0.00 sec)
+
+mysql> DESCRIBE customer;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   |     | NULL    |       |
+| cid   | int  | NO   | PRI | NULL    |       |
+| pid   | int  | YES  | MUL | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> DESCRIBE product;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| pid      | int         | NO   | PRI | NULL    |       |
+| pname    | varchar(20) | YES  |     | NULL    |       |
+| price    | float       | YES  |     | NULL    |       |
+| discount | float       | YES  |     | NULL    |       |
+| mf       | varchar(20) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> DESCRIBE purchase;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   | PRI | NULL    |       |
+| cid   | int  | YES  | MUL | NULL    |       |
+| pid   | int  | YES  |     | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+
+
+mysql> DESCRIBE customer;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   |     | NULL    |       |
+| cid   | int  | NO   | PRI | NULL    |       |
+| pid   | int  | YES  | MUL | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.01 sec)
+
+mysql> DESCRIBE product;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| pid      | int         | NO   | PRI | NULL    |       |
+| pname    | varchar(20) | YES  |     | NULL    |       |
+| price    | float       | YES  |     | NULL    |       |
+| discount | float       | YES  |     | NULL    |       |
+| mf       | varchar(20) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> DESCRIBE purchase;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   | PRI | NULL    |       |
+| cid   | int  | YES  | MUL | NULL    |       |
+| pid   | int  | YES  |     | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+
+mysql> SELECT
+    ->     p.pname,
+    ->     pr.qty,
+    ->     p.price,
+    ->     pr.pdate
+    -> FROM
+    ->     purchase pr
+    -> JOIN
+    ->     customer c ON pr.cid = c.cid
+    -> JOIN
+    ->     product p ON pr.pid = p.pid;
+Empty set (0.00 sec)
+
+mysql> create view v2 as SELECT
+    ->     p.pname,
+    ->     pr.qty,
+    ->     p.price,
+    ->     pr.pdate
+    -> FROM
+    ->     purchase pr
+    -> JOIN
+    ->     customer c ON pr.cid = c.cid
+    -> JOIN
+    ->     product p ON pr.pid = p.pid;
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> drop view v1;
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> desc customer;
++-------+------+------+-----+---------+-------+
+| Field | Type | Null | Key | Default | Extra |
++-------+------+------+-----+---------+-------+
+| poid  | int  | NO   |     | NULL    |       |
+| cid   | int  | NO   | PRI | NULL    |       |
+| pid   | int  | YES  | MUL | NULL    |       |
+| qty   | int  | YES  |     | NULL    |       |
+| pdate | date | YES  |     | NULL    |       |
++-------+------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> desc product;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| pid      | int         | NO   | PRI | NULL    |       |
+| pname    | varchar(20) | YES  |     | NULL    |       |
+| price    | float       | YES  |     | NULL    |       |
+| discount | float       | YES  |     | NULL    |       |
+| mf       | varchar(20) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+5 rows in set (0.00 sec)
+
+mysql> create index xyz on product (pid);
+Query OK, 0 rows affected (0.07 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> show index from product;
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| Table   | Non_unique | Key_name | Seq_in_index | Column_name | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment | Visible | Expression |
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| product |          0 | PRIMARY  |            1 | pid         | A         |           1 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| product |          1 | xyz      |            1 | pid         | A         |           1 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+2 rows in set (0.02 sec)
+
+mysql> create index pqr on product (pname,price);
+Query OK, 0 rows affected (0.06 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> show index from product;
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| Table   | Non_unique | Key_name | Seq_in_index | Column_name | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment | Visible | Expression |
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| product |          0 | PRIMARY  |            1 | pid         | A         |           1 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| product |          1 | xyz      |            1 | pid         | A         |           1 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| product |          1 | pqr      |            1 | pname       | A         |           1 |     NULL |   NULL | YES  | BTREE      |         |               | YES     | NULL       |
+| product |          1 | pqr      |            2 | price       | A         |           1 |     NULL |   NULL | YES  | BTREE      |         |               | YES     | NULL       |
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+4 rows in set (0.01 sec)
+
+mysql> alter table product drop index pqr;
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> show index from product;
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| Table   | Non_unique | Key_name | Seq_in_index | Column_name | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment | Visible | Expression |
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| product |          0 | PRIMARY  |            1 | pid         | A         |           1 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| product |          1 | xyz      |            1 | pid         | A         |           1 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
++---------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+2 rows in set (0.00 sec)
+
+mysql>
